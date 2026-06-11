@@ -132,6 +132,7 @@ function productDto(product) {
         price: Number(product.price) || 0,
         quantity: Number(product.quantity) || 0,
         unit: product.unit,
+        category: product.category || "",
         description: product.description || "",
         image: product.image || null
     };
@@ -849,10 +850,16 @@ app.get("/owner/products", requireAuth, requireOwner, async (req, res) => {
 });
 
 app.post("/owner/products", requireAuth, requireOwner, upload.single("image"), async (req, res) => {
-  const { name, price, quantity, unit, description } = req.body || {};
+  const { name, price, quantity, unit, category, description } = req.body || {};
 
   if (!name || !price || !quantity || !unit) {
     return res.status(400).json({ message: "Missing fields" });
+  }
+
+  const normalizedCategory = String(category || "").trim();
+  const allowedCategories = ["Fruits", "Vegetables", "Dairy", "Snacks", "Beverages"];
+  if (normalizedCategory && !allowedCategories.includes(normalizedCategory)) {
+    return res.status(400).json({ message: "Invalid category" });
   }
 
   const store = await getOwnerStore(req.auth.user._id);
@@ -869,6 +876,7 @@ app.post("/owner/products", requireAuth, requireOwner, upload.single("image"), a
     price: Number(price),
     quantity: Number(quantity),
     unit,
+    category: normalizedCategory,
     description: description || "",
     image
   });

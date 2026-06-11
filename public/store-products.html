@@ -24,7 +24,7 @@
 <main class="stores-page">
 <section class="stores-hero">
 	<h2>Store Products</h2>
-	<p>Check product details, add the items you want, and keep the shopping flow simple and easy to scan.</p>
+	<p>Discover recommended picks, popular choices, and everyday favorites from this store.</p>
 </section>
 
 <section class="store-container store-container--compact">
@@ -37,8 +37,52 @@
 	</div>
 </section>
 
-<section class="store-container" id="productList">
-<!-- Products will come from DB -->
+<section class="shop-tools" aria-label="Product search and filters">
+	<div class="shop-search">
+		<label for="productSearch">Search products</label>
+		<input type="search" id="productSearch" placeholder="Search by product name or category">
+	</div>
+	<div class="category-filter" id="categoryFilter" aria-label="Category filters">
+		<button type="button" class="category-filter__btn is-active" data-category="All">All</button>
+		<button type="button" class="category-filter__btn" data-category="Fruits">Fruits</button>
+		<button type="button" class="category-filter__btn" data-category="Vegetables">Vegetables</button>
+		<button type="button" class="category-filter__btn" data-category="Dairy">Dairy</button>
+		<button type="button" class="category-filter__btn" data-category="Snacks">Snacks</button>
+		<button type="button" class="category-filter__btn" data-category="Beverages">Beverages</button>
+	</div>
+</section>
+
+<section id="productHome" class="product-home">
+	<section class="product-section">
+		<div class="product-section__header">
+			<h2>Featured Products</h2>
+		</div>
+		<div class="store-container product-section__grid" id="featuredProducts"></div>
+	</section>
+
+	<section class="product-section">
+		<div class="product-section__header">
+			<h2>Trending Products</h2>
+		</div>
+		<div class="store-container product-section__grid" id="trendingProducts"></div>
+	</section>
+
+	<section class="product-section">
+		<div class="product-section__header">
+			<h2>Best Sellers</h2>
+		</div>
+		<div class="store-container product-section__grid" id="bestSellerProducts"></div>
+	</section>
+</section>
+
+<section class="product-results" id="productResults" style="display:none;">
+	<div class="product-section__header product-section__header--results">
+		<h2 id="resultsTitle">Products</h2>
+		<p id="resultsSummary"></p>
+	</div>
+	<div class="store-container" id="productList">
+	<!-- Products will come from DB -->
+	</div>
 </section>
 </main>
 

@@ -26,7 +26,8 @@ const addProductFieldErrors = {
     description: document.getElementById("pdescriptionError"),
     price: document.getElementById("ppriceError"),
     quantity: document.getElementById("pquantityError"),
-    unit: document.getElementById("punitError")
+    unit: document.getElementById("punitError"),
+    category: document.getElementById("pcategoryError")
 };
 
 let currentStore = null;
@@ -392,11 +393,13 @@ function renderProducts(products) {
         const quantity = Number(product.quantity || 0);
         const price = Number(product.price || 0);
         const description = String(product.description || "").trim();
+        const category = String(product.category || "").trim();
         const image = product.image ? `<img src="${API_BASE}/uploads/${encodeURIComponent(product.image)}" class="product-img" alt="${escapeHtml(product.name)}">` : "";
         return `
             <div class="store-card">
                 ${image}
                 <h3>${escapeHtml(product.name)}</h3>
+                ${category ? `<span class="product-card__category">${escapeHtml(category)}</span>` : ""}
                 ${description ? `<p class="product-description">${escapeHtml(description)}</p>` : ""}
                 <p>Price: Rs. ${price.toFixed(2)} / ${quantity} ${escapeHtml(product.unit || "")}</p>
                 <button type="button" class="store-card__remove-btn" onclick="removeProduct('${escapeHtml(product.id)}')">Remove Product</button>
@@ -618,8 +621,10 @@ async function addProduct(event) {
     const price = Number(document.getElementById("pprice").value);
     const quantity = Number(document.getElementById("pquantity").value);
     const unit = document.getElementById("punit").value;
+    const category = document.getElementById("pcategory").value;
     const imageFile = document.getElementById("pimage").files[0];
     const allowedUnits = ["kg", "g", "litre", "ml", "piece", "pack"];
+    const allowedCategories = ["Fruits", "Vegetables", "Dairy", "Snacks", "Beverages"];
 
     if (!name) return setAddProductError("name", "Enter product name");
     if (name.length < 2) return setAddProductError("name", "Min 2 letters");
@@ -628,6 +633,7 @@ async function addProduct(event) {
     if (!Number.isFinite(price) || price <= 0) return setAddProductError("price", "Invalid price");
     if (!Number.isFinite(quantity) || quantity <= 0) return setAddProductError("quantity", "Invalid quantity");
     if (!allowedUnits.includes(unit)) return setAddProductError("unit", "Invalid unit");
+    if (!allowedCategories.includes(category)) return setAddProductError("category", "Invalid category");
     clearAddProductErrors();
 
     const formData = new FormData();
@@ -636,6 +642,7 @@ async function addProduct(event) {
     formData.append("price", String(price));
     formData.append("quantity", String(quantity));
     formData.append("unit", unit);
+    formData.append("category", category);
     if (imageFile) formData.append("image", imageFile);
 
     try {
@@ -649,6 +656,7 @@ async function addProduct(event) {
 
         productFormEl.reset();
         document.getElementById("punit").value = "kg";
+        document.getElementById("pcategory").value = "Fruits";
         setMsg(data?.message || "Product added", "success");
         await loadStoreAndProducts();
     } catch (e) {
