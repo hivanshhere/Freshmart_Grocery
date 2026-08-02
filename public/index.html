@@ -6,16 +6,390 @@
 <title>Local Grocery Store</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="owner.css">
+<style>
+body.home-page{
+font-family:Arial,Helvetica,sans-serif;
+background:#f4f8f5;
+color:#18221b;
+}
+
+.home-page header{
+gap:18px;
+padding:18px 54px;
+background:#27ae60;
+box-shadow:0 5px 18px rgba(0,0,0,0.14);
+}
+
+.home-page .brand{
+display:inline-flex;
+align-items:center;
+gap:12px;
+color:white;
+text-decoration:none;
+font-size:25px;
+font-weight:800;
+letter-spacing:0;
+}
+
+.home-page .brand-mark{
+width:38px;
+height:38px;
+display:inline-flex;
+align-items:center;
+justify-content:center;
+border-radius:9px;
+background:white;
+color:#27ae60;
+box-shadow:0 8px 18px rgba(0,0,0,0.16);
+}
+
+.home-page nav{
+gap:10px;
+}
+
+.home-page nav a,
+.home-page nav .nav-btn{
+min-height:auto;
+padding:9px 12px;
+border-radius:8px;
+border:none;
+background:transparent;
+}
+
+.home-page nav a:hover,
+.home-page nav .nav-btn:hover{
+background:rgba(255,255,255,0.16);
+}
+
+.home-page .login-button{
+border:1px solid rgba(255,255,255,0.55);
+}
+
+.home-page main{
+flex:1;
+}
+
+.home-page .home-main{
+width:100%;
+max-width:none;
+margin:0;
+padding:0;
+gap:0;
+}
+
+.home-page .owner-notice,
+.home-page .owner-review-notice{
+width:min(1160px, calc(100% - 44px));
+margin:28px auto 0;
+}
+
+.home-page .hero{
+position:relative;
+overflow:hidden;
+display:grid;
+grid-template-columns:minmax(0,1.2fr) minmax(280px,0.8fr);
+align-items:center;
+gap:42px;
+padding:86px 54px 74px;
+border-radius:0;
+background:
+radial-gradient(circle at 12% 18%, rgba(255,255,255,0.18), transparent 28%),
+linear-gradient(135deg,#27ae60 0%,#1f9f57 46%,#158146 100%);
+color:white;
+box-shadow:none;
+text-align:left;
+}
+
+.home-page .hero::before,
+.home-page .hero::after{
+content:"";
+position:absolute;
+border:1px solid rgba(255,255,255,0.16);
+background:transparent;
+border-radius:999px;
+pointer-events:none;
+}
+
+.home-page .hero::before{
+width:330px;
+height:330px;
+right:-120px;
+top:-120px;
+}
+
+.home-page .hero::after{
+width:210px;
+height:210px;
+left:-76px;
+bottom:-96px;
+}
+
+.home-page .hero-content,
+.home-page .hero-panel{
+position:relative;
+z-index:1;
+}
+
+.home-page .eyebrow{
+display:inline-block;
+margin:0 0 16px;
+padding:7px 12px;
+border-radius:999px;
+background:rgba(255,255,255,0.16);
+font-size:14px;
+font-weight:bold;
+}
+
+.home-page .hero h1{
+max-width:760px;
+margin:0;
+font-size:52px;
+line-height:1.06;
+letter-spacing:0;
+}
+
+.home-page .hero-copy{
+max-width:620px;
+margin:20px 0 0;
+font-size:19px;
+line-height:1.6;
+color:rgba(255,255,255,0.9);
+}
+
+.home-page .hero-actions{
+display:flex;
+align-items:center;
+gap:18px;
+flex-wrap:wrap;
+margin-top:32px;
+}
+
+.home-page .hero button{
+margin:0;
+padding:14px 28px;
+background:white;
+color:#158146;
+border-radius:8px;
+box-shadow:0 12px 28px rgba(0,0,0,0.18);
+}
+
+.home-page .hero button:hover{
+background:#eefbf3;
+box-shadow:0 16px 34px rgba(0,0,0,0.24);
+}
+
+.home-page .hero-actions a{
+color:white;
+font-weight:bold;
+text-decoration:none;
+border-bottom:2px solid rgba(255,255,255,0.55);
+padding-bottom:4px;
+}
+
+.home-page .hero-actions a:hover{
+border-color:white;
+}
+
+.home-page .hero-panel{
+background:rgba(255,255,255,0.96);
+color:#18221b;
+border-radius:12px;
+padding:24px;
+box-shadow:0 18px 38px rgba(0,0,0,0.22);
+border:1px solid rgba(255,255,255,0.55);
+}
+
+.home-page .panel-row{
+display:flex;
+gap:14px;
+padding:16px 0;
+border-bottom:1px solid rgba(0,0,0,0.08);
+}
+
+.home-page .panel-row:first-child{
+padding-top:0;
+}
+
+.home-page .panel-row p{
+margin:6px 0 0;
+color:rgba(24,34,27,0.72);
+line-height:1.4;
+}
+
+.home-page .panel-dot{
+width:12px;
+height:12px;
+margin-top:4px;
+border-radius:50%;
+background:#27ae60;
+box-shadow:0 0 0 6px rgba(39,174,96,0.12);
+flex:0 0 auto;
+}
+
+.home-page .mini-stats{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+padding-top:18px;
+}
+
+.home-page .mini-stats div{
+background:#eef8f1;
+border:1px solid rgba(39,174,96,0.18);
+border-radius:10px;
+padding:14px;
+}
+
+.home-page .mini-stats strong{
+display:block;
+font-size:22px;
+color:#158146;
+}
+
+.home-page .mini-stats span{
+display:block;
+margin-top:4px;
+font-size:13px;
+color:rgba(24,34,27,0.68);
+}
+
+.home-page .features{
+grid-template-columns:repeat(3,minmax(0,1fr));
+gap:24px;
+padding:46px 54px 58px;
+max-width:1160px;
+margin:auto;
+}
+
+.home-page .card{
+background:white;
+padding:28px;
+min-height:210px;
+border-radius:10px;
+box-shadow:0 8px 24px rgba(0,0,0,0.1);
+border:1px solid rgba(39,174,96,0.11);
+}
+
+.home-page .card h3{
+margin:0;
+font-size:22px;
+color:#18221b;
+}
+
+.home-page .card p{
+margin:12px 0 0;
+line-height:1.55;
+color:rgba(24,34,27,0.72);
+}
+
+.home-page .card-icon{
+display:inline-flex;
+align-items:center;
+justify-content:center;
+width:44px;
+height:34px;
+margin-bottom:18px;
+border-radius:8px;
+background:#e9f8ef;
+color:#158146;
+font-weight:800;
+}
+
+.home-page footer{
+padding:14px;
+background:#222;
+color:white;
+}
+
+.home-page footer p{
+margin:0;
+}
+
+@media (max-width: 850px){
+.home-page header{
+padding:16px 22px;
+}
+
+.home-page .brand{
+font-size:21px;
+}
+
+.home-page .hero{
+grid-template-columns:1fr;
+padding:62px 22px 48px;
+gap:28px;
+}
+
+.home-page .hero h1{
+font-size:38px;
+}
+
+.home-page .hero-copy{
+font-size:17px;
+}
+
+.home-page .features{
+grid-template-columns:1fr;
+padding:28px 22px 42px;
+}
+}
+
+@media (max-width: 520px){
+.home-page header{
+align-items:flex-start;
+}
+
+.home-page nav{
+justify-content:flex-end;
+}
+
+.home-page nav a,
+.home-page nav .nav-btn{
+padding:8px 9px;
+}
+
+.home-page .brand-mark{
+width:34px;
+height:34px;
+}
+
+.home-page .hero h1{
+font-size:32px;
+}
+
+.home-page .hero-actions{
+align-items:stretch;
+flex-direction:column;
+}
+
+.home-page .hero button,
+.home-page .hero-actions a{
+width:100%;
+text-align:center;
+}
+
+.home-page .hero-panel{
+padding:20px;
+}
+
+.home-page .mini-stats{
+grid-template-columns:1fr;
+}
+}
+</style>
 </head>
-<body>
+<body class="home-page">
     <header>
-        <h1>FreshMart Grocery</h1>
+        <a class="brand" href="index.html" aria-label="FreshMart Grocery home">
+            <span class="brand-mark">F</span>
+            <span>FreshMart Grocery</span>
+        </a>
 
         <nav>
             <a href="index.html">Home</a>
             <a href="owner-dashboard.html" data-nav="owner-dashboard" style="display:none;">Owner Panel</a>
             <a href="admin-dashboard.html" data-nav="admin-dashboard" style="display:none;">Admin Panel</a>
-            <button type="button" class="nav-btn" data-nav="login" onclick="location.href='login.html'">Login</button>
+            <button type="button" class="nav-btn login-button" data-nav="login" onclick="location.href='login.html'">Login</button>
             <a href="#" data-nav="logout" style="display:none;">Logout</a>
         </nav>
     </header>
@@ -25,25 +399,61 @@
         <section id="customerHomeReviewPanel" class="owner-review-notice" style="display:none;"></section>
 
         <section class="hero">
-            <h2>Order Groceries From Your Local Store</h2>
-            <p>Fresh products delivered to your doorstep or ready for pickup.</p>
-            <button onclick="localStorage.setItem('afterLogin','stores.html'); location.href='login.html';">Shop Now</button>
+            <div class="hero-content">
+                <p class="eyebrow">Local stores. Fresher baskets.</p>
+                <h1>Order groceries from trusted nearby stores</h1>
+                <p class="hero-copy">Choose daily essentials, compare local availability, and get your order delivered nearby or packed for quick pickup.</p>
+                <div class="hero-actions">
+                    <button onclick="localStorage.setItem('afterLogin','stores.html'); location.href='login.html';">Shop Now</button>
+                    <a href="login.html">Login to continue</a>
+                </div>
+            </div>
+
+            <div class="hero-panel" aria-label="FreshMart service highlights">
+                <div class="panel-row">
+                    <span class="panel-dot"></span>
+                    <div>
+                        <strong>Fresh stock today</strong>
+                        <p>Everyday grocery items from stores around you.</p>
+                    </div>
+                </div>
+                <div class="panel-row">
+                    <span class="panel-dot"></span>
+                    <div>
+                        <strong>Delivery or pickup</strong>
+                        <p>Pick the option that fits your schedule.</p>
+                    </div>
+                </div>
+                <div class="mini-stats">
+                    <div>
+                        <strong>Fast</strong>
+                        <span>nearby delivery</span>
+                    </div>
+                    <div>
+                        <strong>Easy</strong>
+                        <span>store pickup</span>
+                    </div>
+                </div>
+            </div>
         </section>
 
-        <section class="features">
+        <section class="features" aria-label="FreshMart benefits">
             <div class="card">
+                <span class="card-icon">01</span>
                 <h3>Fresh Products</h3>
-                <p>Daily fresh grocery items available.</p>
+                <p>Daily grocery essentials listed by local stores, ready when you need them.</p>
             </div>
 
             <div class="card">
+                <span class="card-icon">02</span>
                 <h3>Fast Delivery</h3>
-                <p>Delivery within limited distance.</p>
+                <p>Delivery is handled within the store's supported nearby distance.</p>
             </div>
 
             <div class="card">
+                <span class="card-icon">03</span>
                 <h3>Store Pickup</h3>
-                <p>Order online and pick up from store.</p>
+                <p>Order online, skip the searching, and collect your packed basket from store.</p>
             </div>
         </section>
     </main>
