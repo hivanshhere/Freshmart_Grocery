@@ -21,32 +21,31 @@
 </header>
 
 <main class="admin-shell">
-    <section class="admin-hero">
+    <section class="admin-heading">
         <div>
-            <p class="admin-hero__eyebrow">Platform control</p>
-            <h2>Monitor store owners and customers</h2>
-            <!-- <p>Review platform users separately so store accounts and customer accounts stay easy to identify.</p> -->
-            <a class="orders-btn orders-btn--primary admin-hero__button" href="admin-complaints.html">All Complaints</a>
+            <h2>Website Control Center</h2>
+            <p>Manage store owners, customers, complaints, warnings, messages, bans, and account removal.</p>
         </div>
+        <a class="action-btn admin-refresh" href="admin-complaints.html">All Complaints</a>
     </section>
 
     <div id="adminFeedback"></div>
 
-    <section class="orders-summary" id="adminSummary"></section>
+    <section class="stats-grid" id="adminSummary" aria-label="Website overview"></section>
 
     <section class="admin-grid">
-        <div class="admin-panel">
-            <div class="admin-panel__header">
+        <div class="panel-card admin-panel">
+            <div class="panel-card__header">
                 <h3>Store Owners</h3>
             </div>
-            <div class="admin-panel__body" id="adminOwnersList"></div>
+            <div class="panel-card__body admin-list" id="adminOwnersList"></div>
         </div>
 
-        <div class="admin-panel">
-            <div class="admin-panel__header">
+        <div class="panel-card admin-panel">
+            <div class="panel-card__header">
                 <h3>Customers</h3>
             </div>
-            <div class="admin-panel__body" id="adminCustomersList"></div>
+            <div class="panel-card__body admin-list" id="adminCustomersList"></div>
         </div>
     </section>
 </main>

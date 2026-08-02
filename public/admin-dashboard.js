@@ -1,8 +1,5 @@
 function resolveApiBase() {
-    const { hostname, port, origin } = window.location;
-    const isLocalHost = ["localhost", "127.0.0.1", "::1"].includes(hostname);
-    const isLiveServer = isLocalHost && port && port !== "3000";
-    if (isLiveServer) return "http://localhost:3000";
+    const { origin } = window.location;
     return origin && /^https?:/i.test(origin) ? origin : "http://localhost:3000";
 }
 
@@ -64,11 +61,11 @@ async function fetchJson(url, options = {}) {
 
 function renderSummary(summary) {
     summaryEl.innerHTML = `
-        <div class="orders-stat"><span class="orders-stat__label">Customers</span><strong>${Number(summary.customers) || 0}</strong></div>
-        <div class="orders-stat"><span class="orders-stat__label">Store Owners</span><strong>${Number(summary.owners) || 0}</strong></div>
-        <div class="orders-stat"><span class="orders-stat__label">Pending Reports</span><strong>${Number(summary.pending_reports) || 0}</strong></div>
-        <div class="orders-stat"><span class="orders-stat__label">Banned Users</span><strong>${Number(summary.banned_users) || 0}</strong></div>
-        <div class="orders-stat"><span class="orders-stat__label">Removed Users</span><strong>${Number(summary.removed_users) || 0}</strong></div>
+        <div class="stat-card"><span>Customers</span><strong>${Number(summary.customers) || 0}</strong></div>
+        <div class="stat-card"><span>Store Owners</span><strong>${Number(summary.owners) || 0}</strong></div>
+        <div class="stat-card"><span>Pending Reports</span><strong>${Number(summary.pending_reports) || 0}</strong></div>
+        <div class="stat-card"><span>Banned Users</span><strong>${Number(summary.banned_users) || 0}</strong></div>
+        <div class="stat-card"><span>Removed Users</span><strong>${Number(summary.removed_users) || 0}</strong></div>
     `;
 }
 

@@ -1,8 +1,5 @@
 function resolveApiBase() {
-    const { hostname, port, origin } = window.location;
-    const isLocalHost = ["localhost", "127.0.0.1", "::1"].includes(hostname);
-    const isLiveServer = isLocalHost && port && port !== "3000";
-    if (isLiveServer) return "http://localhost:3000";
+    const { origin } = window.location;
     return origin && /^https?:/i.test(origin) ? origin : "http://localhost:3000";
 }
 
@@ -115,17 +112,10 @@ function renderActions(actions) {
     }
 
     actionsEl.innerHTML = actions.map((action) => `
-        <article class="admin-card">
-            <div class="admin-card__top">
-                <div>
-                    <h4>${escapeHtml(action.action_type)}</h4>
-                    <p>${escapeHtml(action.admin_name)} acted on ${escapeHtml(action.target_name)} (${escapeHtml(action.target_role)})</p>
-                </div>
-            </div>
-            <div class="admin-card__message">
-                <span>Notes</span>
-                <p>${escapeHtml(action.notes || "No notes added")}</p>
-            </div>
+        <article class="compact-item">
+            <strong>${escapeHtml(action.action_type)}</strong>
+            <span>${escapeHtml(action.admin_name)} acted on ${escapeHtml(action.target_name)} (${escapeHtml(action.target_role)})</span>
+            <span>${escapeHtml(action.notes || "No notes added")}</span>
         </article>
     `).join("");
 }

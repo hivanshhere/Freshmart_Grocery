@@ -20,28 +20,32 @@
 </header>
 
 <main class="admin-shell">
-    <section class="admin-hero">
+    <section class="admin-heading">
         <div>
-            <p class="admin-hero__eyebrow">Reports center</p>
-            <h2>All complaints and reviews</h2>
-            <p>Review feedback from customers and store owners, take action where needed, and track recent admin decisions.</p>
+            <h2>Reports Center</h2>
+            <p>Review customer and store-owner feedback, take action where needed, and track recent admin decisions.</p>
         </div>
+        <a class="action-btn admin-refresh" href="admin-dashboard.html">Dashboard</a>
     </section>
 
     <div id="adminFeedback"></div>
 
-    <section class="admin-panel admin-panel--full">
-        <div class="admin-panel__header">
+    <section class="admin-layout admin-layout--reports">
+        <div class="panel-card admin-panel">
+        <div class="panel-card__header">
             <h3>Complaints & Reviews</h3>
         </div>
-        <div class="admin-panel__body" id="adminReportsList"></div>
-    </section>
-
-    <section class="admin-panel admin-panel--full">
-        <div class="admin-panel__header">
-            <h3>Recent Admin Actions</h3>
+        <div class="panel-card__body admin-list" id="adminReportsList"></div>
         </div>
-        <div class="admin-panel__body" id="adminActionsList"></div>
+
+        <aside class="side-stack">
+            <div class="panel-card">
+                <div class="panel-card__header">
+                    <h3>Recent Admin Actions</h3>
+                </div>
+                <div class="panel-card__body compact-list" id="adminActionsList"></div>
+            </div>
+        </aside>
     </section>
 </main>
 
