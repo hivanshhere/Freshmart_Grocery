@@ -78,3 +78,5 @@ function login() {
         console.log(err);
     });
 }
+
+window.login = login;
