@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="orders.css">
     <link rel="stylesheet" href="admin.css">
 </head>
-<body>
+<body class="admin-dashboard-page">
 
 <header class="main-header">
     <h1>Admin Dashboard</h1>
@@ -23,10 +23,13 @@
 <main class="admin-shell">
     <section class="admin-heading">
         <div>
+            <p class="admin-heading__eyebrow">Admin workspace</p>
             <h2>Website Control Center</h2>
             <p>Manage store owners, customers, complaints, warnings, messages, bans, and account removal.</p>
         </div>
-        <a class="action-btn admin-refresh" href="admin-complaints.html">All Complaints</a>
+        <div class="admin-heading__actions">
+            <a class="orders-btn orders-btn--primary" href="admin-complaints.html">All Complaints</a>
+        </div>
     </section>
 
     <div id="adminFeedback"></div>
@@ -36,14 +39,22 @@
     <section class="admin-grid">
         <div class="panel-card admin-panel">
             <div class="panel-card__header">
-                <h3>Store Owners</h3>
+                <div>
+                    <span>Management</span>
+                    <h3>Store Owners</h3>
+                </div>
+                <strong id="adminOwnersCount">0</strong>
             </div>
             <div class="panel-card__body admin-list" id="adminOwnersList"></div>
         </div>
 
         <div class="panel-card admin-panel">
             <div class="panel-card__header">
-                <h3>Customers</h3>
+                <div>
+                    <span>Accounts</span>
+                    <h3>Customers</h3>
+                </div>
+                <strong id="adminCustomersCount">0</strong>
             </div>
             <div class="panel-card__body admin-list" id="adminCustomersList"></div>
         </div>

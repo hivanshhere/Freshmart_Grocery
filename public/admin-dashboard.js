@@ -17,6 +17,8 @@ const feedbackEl = document.getElementById("adminFeedback");
 const summaryEl = document.getElementById("adminSummary");
 const ownersEl = document.getElementById("adminOwnersList");
 const customersEl = document.getElementById("adminCustomersList");
+const ownersCountEl = document.getElementById("adminOwnersCount");
+const customersCountEl = document.getElementById("adminCustomersCount");
 const logoutBtn = document.getElementById("adminLogoutBtn");
 
 function escapeHtml(value) {
@@ -71,28 +73,33 @@ function renderSummary(summary) {
 
 function userCard(user, options = {}) {
     const isOwner = options.roleLabel === "Store Owner";
+    const roleLabel = options.roleLabel || user.role || "User";
+    const status = user.account_status || "active";
+    const storeName = isOwner ? (user.store_name || "Store not created") : "Customer account";
+    const accountId = isOwner ? (user.store_id || "N/A") : (user.id || "N/A");
+    const accountIdLabel = isOwner ? "Store ID" : "Customer ID";
     return `
         <article class="admin-card">
             <div class="admin-card__top">
                 <div>
                     <h4>${escapeHtml(user.name)}</h4>
-                    <p class="${statusClass(user.account_status)}">${escapeHtml(user.account_status || "active")}</p>
+                    <p class="${statusClass(status)}">${escapeHtml(status)}</p>
                 </div>
-                <div><strong>${escapeHtml(options.roleLabel || user.role)}</strong></div>
+                <div class="admin-role-badge">${escapeHtml(roleLabel)}</div>
             </div>
 
             <div class="admin-card__meta">
                 <div><span>Email</span><strong>${escapeHtml(user.email)}</strong></div>
                 <div><span>Warnings</span><strong>${Number(user.warning_count) || 0}</strong></div>
-                ${isOwner ? `<div><span>Store</span><strong>${escapeHtml(user.store_name || "Store not created")}</strong></div>` : ""}
-                ${isOwner ? `<div><span>Store ID</span><strong>${escapeHtml(user.store_id || "N/A")}</strong></div>` : ""}
+                <div><span>${isOwner ? "Store" : "Profile"}</span><strong>${escapeHtml(storeName)}</strong></div>
+                <div><span>${accountIdLabel}</span><strong>${escapeHtml(accountId)}</strong></div>
                 <div><span>Restriction Note</span><strong>${escapeHtml(user.ban_reason || "None")}</strong></div>
             </div>
 
             <input class="admin-card__note" id="userNote-${escapeHtml(user.id)}" placeholder="Exact warning or message to send">
 
             <div class="admin-card__actions">
-                <button type="button" class="orders-btn orders-btn--primary" onclick="takeUserAction('${escapeHtml(user.id)}', 'warning')">Warn</button>
+                <button type="button" class="orders-btn admin-warn-btn" onclick="takeUserAction('${escapeHtml(user.id)}', 'warning')">Warn</button>
                 <button type="button" class="orders-btn orders-btn--ghost" onclick="takeUserAction('${escapeHtml(user.id)}', 'message')">Message</button>
                 <button type="button" class="orders-btn orders-btn--danger" onclick="takeUserAction('${escapeHtml(user.id)}', 'ban')">Ban</button>
                 <button type="button" class="orders-btn orders-btn--danger" onclick="takeUserAction('${escapeHtml(user.id)}', 'remove')">Remove</button>
@@ -104,8 +111,9 @@ function userCard(user, options = {}) {
 
 function renderOwners(users) {
     const owners = users.filter((user) => user.role === "owner");
+    if (ownersCountEl) ownersCountEl.textContent = String(owners.length);
     if (!owners.length) {
-        ownersEl.innerHTML = `<div class="orders-empty">No store owners available.</div>`;
+        ownersEl.innerHTML = `<div class="orders-empty orders-empty--friendly"><strong>No store owners</strong><p>Registered store owners will appear here.</p></div>`;
         return;
     }
     ownersEl.innerHTML = owners.map((user) => userCard(user, { roleLabel: "Store Owner" })).join("");
@@ -113,8 +121,9 @@ function renderOwners(users) {
 
 function renderCustomers(users) {
     const customers = users.filter((user) => user.role === "customer");
+    if (customersCountEl) customersCountEl.textContent = String(customers.length);
     if (!customers.length) {
-        customersEl.innerHTML = `<div class="orders-empty">No customers available.</div>`;
+        customersEl.innerHTML = `<div class="orders-empty orders-empty--friendly"><strong>No customers</strong><p>Customer accounts will appear here.</p></div>`;
         return;
     }
     customersEl.innerHTML = customers.map((user) => userCard(user, { roleLabel: "Customer" })).join("");
