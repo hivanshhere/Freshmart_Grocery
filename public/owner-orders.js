@@ -67,6 +67,13 @@ function statusClass(status) {
     return "status-pill status-pill--placed";
 }
 
+function ownerStatusMessage(status) {
+    const normalized = String(status || "placed").toLowerCase();
+    if (normalized === "accepted") return "Ready to fulfill";
+    if (normalized === "rejected") return "Declined by store";
+    return "Needs review";
+}
+
 function showFeedback(message, type) {
     if (!feedbackEl) return;
     if (!message) {
@@ -241,7 +248,7 @@ function renderSummary(orders) {
 
     summaryEl.innerHTML = `
         <div class="orders-stat"><span class="orders-stat__label">Total Orders</span><strong>${counts.total}</strong></div>
-        <div class="orders-stat"><span class="orders-stat__label">Placed</span><strong>${counts.placed}</strong></div>
+        <div class="orders-stat"><span class="orders-stat__label">Needs Review</span><strong>${counts.placed}</strong></div>
         <div class="orders-stat"><span class="orders-stat__label">Accepted</span><strong>${counts.accepted}</strong></div>
         <div class="orders-stat"><span class="orders-stat__label">Rejected</span><strong>${counts.rejected}</strong></div>
     `;
@@ -252,13 +259,21 @@ function renderOrders(orders) {
     captureOwnerReportDrafts();
 
     if (!orders.length) {
-        listEl.innerHTML = `<div class="orders-empty">No orders yet. New customer orders will appear here.</div>`;
+        listEl.innerHTML = `
+            <div class="orders-empty orders-empty--friendly">
+                <strong>No store orders yet</strong>
+                <p>New customer orders will appear here as soon as shoppers place them.</p>
+                <a class="orders-btn orders-btn--primary" href="owner-dashboard.html">Manage Store</a>
+            </div>
+        `;
         return;
     }
 
     listEl.innerHTML = orders.map(order => {
         const visibleOrderNumber = Number(order.display_order_number) || Number(order.id) || 0;
         const draft = getOwnerReportDraft(order.id);
+        const status = String(order.status || "placed").toLowerCase();
+        const itemCount = (order.items || []).reduce((total, item) => total + (Number(item.qty) || 0), 0);
         const itemsHtml = (order.items || []).length
             ? order.items.map(item => `
                 <div class="order-item">
@@ -272,20 +287,24 @@ function renderOrders(orders) {
             : `<div class="orders-empty">Item details are not available for this older order.</div>`;
 
         return `
-            <article class="order-card">
+            <article class="order-card owner-order-card owner-order-card--${escapeHtml(status)}">
                 <div class="order-card__top">
                     <div>
                         <h3>Order #${visibleOrderNumber}</h3>
                         <p class="${statusClass(order.status)}">${escapeHtml(order.status || "placed")}</p>
                     </div>
-                    <a class="orders-btn orders-btn--ghost" href="owner-dashboard.html">Dashboard</a>
+                    <div class="owner-order-total">
+                        <span>Total</span>
+                        <strong>${formatMoney(order.total_amount)}</strong>
+                    </div>
                 </div>
 
                 <div class="order-card__meta">
                     <div><span>Customer</span><strong>${escapeHtml(order.customer_name || "Customer")}</strong></div>
                     <div><span>Store</span><strong>${escapeHtml(currentStore?.store_name || localStorage.getItem("storeName") || "Store")}</strong></div>
                     <div><span>Type</span><strong>${escapeHtml(order.delivery_type || "delivery")}</strong></div>
-                    <div><span>Total</span><strong>${formatMoney(order.total_amount)}</strong></div>
+                    <div><span>Items</span><strong>${itemCount || (order.items || []).length}</strong></div>
+                    <div><span>Action</span><strong>${escapeHtml(ownerStatusMessage(order.status))}</strong></div>
                 </div>
 
                 <div class="order-card__section">
@@ -294,13 +313,14 @@ function renderOrders(orders) {
                 </div>
 
                 <div class="order-card__actions">
-                    <button type="button" class="orders-btn orders-btn--primary" onclick="updateOrderStatus('${escapeHtml(order.id)}', 'accepted')">Accept</button>
-                    <button type="button" class="orders-btn orders-btn--ghost" onclick="updateOrderStatus('${escapeHtml(order.id)}', 'rejected')">Reject</button>
+                    <button type="button" class="orders-btn orders-btn--primary" onclick="updateOrderStatus('${escapeHtml(order.id)}', 'accepted')" ${status === "accepted" ? "disabled" : ""}>Accept</button>
+                    <button type="button" class="orders-btn orders-btn--ghost" onclick="updateOrderStatus('${escapeHtml(order.id)}', 'rejected')" ${status === "rejected" ? "disabled" : ""}>Reject</button>
                     <button type="button" class="orders-btn orders-btn--danger" onclick="deleteOrder('${escapeHtml(order.id)}')">Delete</button>
                 </div>
 
-                <div class="order-card__section">
-                    <span>Customer Review / Complaint To Admin</span>
+                <details class="order-card__section owner-help-box">
+                    <summary>Report or review this customer</summary>
+                    <p>Send a complaint or positive review to the admin about this customer experience.</p>
                     <div class="report-form" data-order-id="${order.id}">
                         <select id="ownerReportType-${order.id}" class="report-form__input" data-field="type">
                             <option value="complaint" ${draft.reportType === "complaint" ? "selected" : ""}>Complaint</option>
@@ -310,7 +330,7 @@ function renderOrders(orders) {
                         <textarea id="ownerReportMessage-${order.id}" class="report-form__input report-form__textarea" data-field="message" placeholder="Explain the customer behaviour for the admin">${escapeHtml(draft.message)}</textarea>
                         <button type="button" class="orders-btn orders-btn--ghost" onclick="submitOwnerReport('${escapeHtml(order.id)}', '${escapeHtml(order.customer_user_id)}')">Send To Admin</button>
                     </div>
-                </div>
+                </details>
             </article>
         `;
     }).join("");
