@@ -715,10 +715,6 @@ async function removeTimeSlot(slotId) {
     }
 }
 
-async function logout() {
-    await window.AppAuth?.logoutUser?.();
-}
-
 if (productFormEl) {
     for (const category of ProductCategories.names) {
         productCategoryEl.add(new Option(category, category));
@@ -734,7 +730,6 @@ window.saveDeliverySettings = saveDeliverySettings;
 window.removeProduct = removeProduct;
 window.addTimeSlot = addTimeSlot;
 window.removeTimeSlot = removeTimeSlot;
-window.logout = logout;
 
 async function initOwnerDashboard() {
     const session = await window.AppAuth?.validateCurrentSession?.({
@@ -742,6 +737,7 @@ async function initOwnerDashboard() {
         afterLogin: "owner-dashboard.html"
     });
     if (!session?.user) return;
+    window.AppAuth.showAccountMenu(session.user.role);
     loadStoreAndProducts();
 }
 

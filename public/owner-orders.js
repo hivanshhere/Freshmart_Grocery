@@ -6,7 +6,6 @@ const feedbackEl = document.getElementById("ownerOrdersFeedback");
 const summaryEl = document.getElementById("ownerOrdersSummary");
 const listEl = document.getElementById("ownerOrdersList");
 const ownerReviewMessagesEl = document.getElementById("ownerReviewMessages");
-const logoutBtn = document.getElementById("ownerLogoutBtn");
 
 let currentStore = null;
 const ownerReportDrafts = {};
@@ -464,17 +463,6 @@ async function submitOwnerReport(orderId, targetUserId) {
     }
 }
 
-async function logoutOwner() {
-    await window.AppAuth?.logoutUser?.();
-}
-
-if (logoutBtn) {
-    logoutBtn.addEventListener("click", (e) => {
-        e.preventDefault();
-        logoutOwner();
-    });
-}
-
 if (listEl) {
     listEl.addEventListener("input", (event) => {
         const formEl = event.target.closest(".report-form");
@@ -500,6 +488,7 @@ async function initOwnerOrdersPage() {
         afterLogin: "owner-orders.html"
     });
     if (!session?.user) return;
+    window.AppAuth.showAccountMenu(session.user.role);
     renderOwnerReviewMessages(session.moderation_reports || [], session.admin_actions || [], session.user);
     loadOrders();
 }

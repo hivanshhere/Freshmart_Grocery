@@ -151,13 +151,43 @@
         });
     }
 
+    function showAccountMenu(role) {
+        const menu = document.querySelector("[data-account-menu]");
+        if (!menu) return;
+
+        menu.hidden = !role;
+        if (!role) {
+            menu.open = false;
+            return;
+        }
+
+        if (!menu.firstElementChild) {
+            menu.innerHTML = `
+                <summary>Account</summary>
+                <div class="account-menu__items">
+                    <a href="account.html">Settings</a>
+                    <button type="button">Log out</button>
+                </div>
+            `;
+            menu.querySelector("button").addEventListener("click", () => logoutUser());
+            document.addEventListener("click", (event) => {
+                if (menu.open && !menu.contains(event.target)) menu.open = false;
+            });
+            menu.addEventListener("keydown", (event) => {
+                if (event.key !== "Escape" || !menu.open) return;
+                menu.open = false;
+                menu.querySelector("summary").focus();
+            });
+        }
+
+        menu.querySelector("a").hidden = role !== "customer" && role !== "owner";
+    }
+
     async function initNavigation() {
         setDisplay('[data-nav="addresses"]', false);
-        setDisplay('[data-nav="account"]', false);
         setDisplay('[data-nav="customer-orders"]', false);
         setDisplay('[data-nav="owner-dashboard"]', false);
         setDisplay('[data-nav="admin-dashboard"]', false);
-        setDisplay('[data-nav="logout"]', false);
 
         const token = getToken();
         let session = null;
@@ -169,20 +199,10 @@
         const isLoggedIn = !!session?.user;
 
         setDisplay('[data-nav="addresses"]', role === "customer");
-        setDisplay('[data-nav="account"]', role === "customer");
         setDisplay('[data-nav="customer-orders"]', role === "customer");
         setDisplay('[data-nav="owner-dashboard"]', role === "owner");
         setDisplay('[data-nav="admin-dashboard"]', role === "admin");
-        setDisplay('[data-nav="logout"]', isLoggedIn);
-
-        document.querySelectorAll('[data-nav="logout"]').forEach((el) => {
-            if (el.dataset.authBound === "true") return;
-            el.dataset.authBound = "true";
-            el.addEventListener("click", async (e) => {
-                e.preventDefault();
-                await logoutUser();
-            });
-        });
+        showAccountMenu(role);
 
         const showLogin = !isLoggedIn;
         setDisplay('[data-nav="login"]', showLogin);
@@ -201,6 +221,7 @@
         saveSession,
         clearStoredSession,
         validateCurrentSession,
+        showAccountMenu,
         initNavigation,
         logoutUser
     };

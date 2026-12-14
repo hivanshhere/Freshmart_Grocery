@@ -6,6 +6,7 @@
     <title>My Account | FreshMart</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="login.css">
+    <link rel="stylesheet" href="account-menu.css">
     <script src="auth.js" defer></script>
     <script src="account.js" defer></script>
 </head>
@@ -13,8 +14,9 @@
     <header>
         <h1>My Account</h1>
         <nav>
-            <a href="stores.html">Stores</a>
-            <a href="customer-orders.html">Orders</a>
+            <a href="stores.html" id="accountHomeLink">Stores</a>
+            <a href="customer-orders.html" id="accountOrdersLink">Orders</a>
+            <details class="account-menu" data-account-menu hidden></details>
         </nav>
     </header>
 
@@ -23,16 +25,13 @@
             <div class="login-card__accent" aria-hidden="true"></div>
             <h2 class="login-title" id="deleteAccountTitle">Delete account</h2>
             <p class="login-subtitle" id="accountEmail"></p>
-            <p class="login-subtitle" id="deleteAccountDescription">
-                Deletion is permanent. Your saved addresses will be removed and you’ll be signed out
-                on all devices. Stores will keep records of orders you’ve already placed.
-            </p>
+            <p class="login-subtitle" id="deleteAccountDescription"></p>
 
             <form class="login-form" id="deleteAccountForm" aria-describedby="deleteAccountDescription">
                 <label class="login-label" for="currentPassword">Current password</label>
                 <input type="password" id="currentPassword" autocomplete="current-password" required>
                 <button type="submit" class="account-delete-button">Permanently delete account</button>
-                <a href="stores.html">Cancel</a>
+                <a href="stores.html" id="cancelAccountDeletion">Cancel</a>
                 <p id="msg" class="msg--error" role="status"></p>
             </form>
         </section>

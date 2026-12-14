@@ -6,6 +6,7 @@
 <title>Local Grocery Store</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="owner.css">
+<link rel="stylesheet" href="account-menu.css">
 <style>
 body.home-page{
 font-family:Arial,Helvetica,sans-serif;
@@ -390,8 +391,7 @@ grid-template-columns:1fr;
             <a href="owner-dashboard.html" data-nav="owner-dashboard" style="display:none;">Owner Panel</a>
             <a href="admin-dashboard.html" data-nav="admin-dashboard" style="display:none;">Admin Panel</a>
             <button type="button" class="nav-btn login-button" data-nav="login" onclick="location.href='login.html'">Login</button>
-            <a href="account.html" data-nav="account" style="display:none;">Account</a>
-            <a href="#" data-nav="logout" style="display:none;">Logout</a>
+            <details class="account-menu" data-account-menu hidden></details>
         </nav>
     </header>
 

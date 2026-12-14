@@ -62,6 +62,7 @@ function statusClass(status) {
     const normalized = String(status || "placed").toLowerCase();
     if (normalized === "accepted") return "status-pill status-pill--accepted";
     if (normalized === "rejected") return "status-pill status-pill--rejected";
+    if (normalized === "closed") return "status-pill status-pill--rejected";
     if (normalized === "resolved") return "status-pill status-pill--resolved";
     if (normalized === "dismissed") return "status-pill status-pill--dismissed";
     if (normalized === "warning") return "status-pill status-pill--warning";
@@ -74,6 +75,7 @@ function statusMessage(status) {
     const normalized = String(status || "placed").toLowerCase();
     if (normalized === "accepted") return "The store owner has accepted this order.";
     if (normalized === "rejected") return "The store owner has rejected this order.";
+    if (normalized === "closed") return "The store closed before it accepted this order.";
     return "The store owner has not reviewed this order yet.";
 }
 
@@ -240,7 +242,8 @@ function renderSummary(orders) {
         total: orders.length,
         placed: 0,
         accepted: 0,
-        rejected: 0
+        rejected: 0,
+        closed: 0
     };
 
     orders.forEach(order => {
@@ -253,6 +256,7 @@ function renderSummary(orders) {
         <div class="orders-stat"><span class="orders-stat__label">Pending</span><strong>${counts.placed}</strong></div>
         <div class="orders-stat"><span class="orders-stat__label">Accepted</span><strong>${counts.accepted}</strong></div>
         <div class="orders-stat"><span class="orders-stat__label">Rejected</span><strong>${counts.rejected}</strong></div>
+        ${counts.closed ? `<div class="orders-stat"><span class="orders-stat__label">Store closed</span><strong>${counts.closed}</strong></div>` : ""}
     `;
 }
 
@@ -293,7 +297,7 @@ function renderOrders(orders) {
                 <div class="order-card__top">
                     <div>
                         <h3>Order #${visibleOrderNumber}</h3>
-                        <p class="${statusClass(order.status)}">${escapeHtml(order.status || "placed")}</p>
+                        <p class="${statusClass(order.status)}">${status === "closed" ? "Store closed" : escapeHtml(status)}</p>
                     </div>
                     <div class="customer-order-total">
                         <span>Total</span>

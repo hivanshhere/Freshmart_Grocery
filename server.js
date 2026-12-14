@@ -206,7 +206,7 @@ function orderDto(order, extra = {}) {
         address_id: order.address_id ? String(order.address_id) : null,
         slot_id: order.slot_id ? String(order.slot_id) : null,
         delivery_fee: Number(order.delivery_fee) || 0,
-        status: order.status || "placed",
+        status: extra.status || order.status || "placed",
         display_order_number: extra.display_order_number || order.customer_order_number || order.owner_order_number || null,
         owner_order_number: order.owner_order_number || null,
         customer_order_number: order.customer_order_number || null,
@@ -318,7 +318,7 @@ async function getActiveStoreById(storeId) {
   const store = await Store.findById(storeId);
   if (!store) return null;
   const owner = await User.findById(store.owner_id);
-  if (!owner || !canUsePlatform(owner.account_status)) return null;
+  if (!owner || owner.account_deletion_pending || !canUsePlatform(owner.account_status)) return null;
   return store;
 }
 
@@ -597,15 +597,19 @@ app.post("/auth/logout", async (req, res) => {
   res.json({ message: "Logged out" });
 });
 
-app.delete("/auth/account", requireAuth, requireCustomer, asyncHandler(async (req, res) => {
+app.delete("/auth/account", requireAuth, asyncHandler(async (req, res) => {
+  const { _id: userId, role } = req.auth.user;
+  if (role !== "customer" && role !== "owner") {
+    return res.status(403).json({ message: "Account deletion is available for customers and store owners" });
+  }
+
   const password = req.body?.password;
   if (typeof password !== "string" || !password) {
     return res.status(400).json({ message: "Enter your current password" });
   }
 
-  const customerId = req.auth.user._id;
   const account = await User.findOneAndUpdate(
-    { _id: customerId, role: "customer", password },
+    { _id: userId, role, password },
     { $set: { account_deletion_pending: true } },
     { projection: { _id: 1 } }
   );
@@ -614,11 +618,14 @@ app.delete("/auth/account", requireAuth, requireCustomer, asyncHandler(async (re
     return res.status(403).json({ message: "Current password is incorrect" });
   }
 
-  await Address.deleteMany({ customer_id: customerId });
-  await User.deleteOne({ _id: customerId, role: "customer", account_deletion_pending: true });
+  if (role === "customer") {
+    await Address.deleteMany({ customer_id: userId });
+  }
+  // Store records keep their names and references for customers' order history.
+  await User.deleteOne({ _id: userId, role, account_deletion_pending: true });
 
   // Removing the user invalidates every token even if session cleanup fails.
-  await Session.deleteMany({ user_id: customerId }).catch((error) => {
+  await Session.deleteMany({ user_id: userId }).catch((error) => {
     console.error("Could not clean up deleted account sessions", error);
   });
 
@@ -743,7 +750,11 @@ app.get("/stores", asyncHandler(async (req, res) => {
     return res.status(400).json({ message: "Valid customer latitude and longitude are required" });
   }
 
-  const owners = await User.find({ account_status: { $nin: ["banned", "removed"] }, role: "owner" }).select("_id");
+  const owners = await User.find({
+    role: "owner",
+    account_status: { $nin: ["banned", "removed"] },
+    account_deletion_pending: { $ne: true }
+  }).select("_id");
   const ownerIds = owners.map((owner) => owner._id);
   const stores = await Store.find({
     owner_id: { $in: ownerIds },
@@ -788,10 +799,13 @@ app.get("/products/:storeId", asyncHandler(async (req, res) => {
   res.json(products.map(productDto));
 }));
 
-app.get("/store/:storeId/slots", async (req, res) => {
-  const slots = await Slot.find({ store_id: req.params.storeId }).sort({ createdAt: 1, _id: 1 });
+app.get("/store/:storeId/slots", asyncHandler(async (req, res) => {
+  const store = await getActiveStoreById(req.params.storeId);
+  if (!store) return res.json([]);
+
+  const slots = await Slot.find({ store_id: store._id }).sort({ createdAt: 1, _id: 1 });
   res.json(slots.map(slotDto));
-});
+}));
 
 // ================= OWNER APIs =================
 app.get("/owner/store", requireAuth, requireOwner, asyncHandler(async (req, res) => {
@@ -1295,13 +1309,21 @@ app.get("/user/orders", requireAuth, requireCustomer, async (req, res) => {
   const storeMap = new Map(stores.map((store) => [String(store._id), store]));
   const ownerMap = new Map(owners.map((owner) => [String(owner._id), owner]));
 
-  res.json(orders.map((order) => orderDto(order, {
-    display_order_number: order.customer_order_number,
-    store_name: storeMap.get(String(order.store_id || ""))?.store_name || "",
-    owner_id: String(storeMap.get(String(order.store_id || ""))?.owner_id || ""),
-    owner_name: ownerMap.get(String(storeMap.get(String(order.store_id || ""))?.owner_id || ""))?.name || "",
-    owner_account_status: ownerMap.get(String(storeMap.get(String(order.store_id || ""))?.owner_id || ""))?.account_status || ""
-  })));
+  res.json(orders.map((order) => {
+    const store = storeMap.get(String(order.store_id || ""));
+    const ownerId = String(store?.owner_id || "");
+    const owner = ownerMap.get(ownerId);
+    const waitingForStore = !order.status || order.status === "placed";
+
+    return orderDto(order, {
+      display_order_number: order.customer_order_number,
+      status: waitingForStore && ownerId && !owner ? "closed" : order.status,
+      store_name: store?.store_name,
+      owner_id: ownerId,
+      owner_name: owner?.name,
+      owner_account_status: owner?.account_status
+    });
+  }));
 });
 
 app.delete("/user/orders/:orderId", requireAuth, requireCustomer, async (req, res) => {
