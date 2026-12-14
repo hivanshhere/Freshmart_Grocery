@@ -135,6 +135,8 @@ Example:
 MONGO_URI=mongodb+srv://username:password@cluster.mongodb.net/grocery_db
 ```
 
+If Atlas fails with `querySrv ECONNREFUSED`, open **Atlas → Connect → Drivers** and turn off **SRV Connection String**. Use the full `mongodb://` connection string in `.env`, keeping your existing database name and the connection options supplied by Atlas.
+
 ---
 
 ### 6️⃣ Start the Server
@@ -148,10 +150,11 @@ npm start
 You should see:
 
 ```
+MongoDB Connected
 Server running on port 3000
-MongoDB connected successfully
-http://localhost:3000
 ```
+
+If MongoDB is temporarily unreachable during startup, the server retries automatically with a delay of up to 30 seconds between attempts.
 
 ---
 

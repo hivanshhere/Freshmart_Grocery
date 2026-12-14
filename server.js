@@ -1,11 +1,12 @@
-require("dotenv").config();
+const path = require("path");
+require("dotenv").config({ path: path.join(__dirname, ".env"), quiet: true });
 
 const express = require("express"); 
 const cors = require("cors");
 const multer = require("multer");
 const crypto = require("crypto");
 const fs = require("fs");
-const path = require("path");
+const { setTimeout: delay } = require("node:timers/promises");
 
 //start 
 const mongoose = require("mongoose");
@@ -19,6 +20,7 @@ const Address = require("./models/Address");
 const Slot = require("./models/Slot");
 const ModerationReport = require("./models/ModerationReport");
 const ModerationAction = require("./models/ModerationAction");
+const productCategories = require("./public/product-categories");
 
 const app = express();
 app.use(cors());
@@ -51,6 +53,7 @@ const pageAliases = new Map([
     ["/owner-register", "owner-register.html"],
     ["/cart", "cart.html"],
     ["/addresses", "addresses.html"],
+    ["/account", "account.html"],
     ["/customer-orders", "customer-orders.html"],
     ["/customer-complaints", "customer-complaints.html"],
     ["/owner-dashboard", "owner-dashboard.html"],
@@ -132,7 +135,7 @@ function productDto(product) {
         price: Number(product.price) || 0,
         quantity: Number(product.quantity) || 0,
         unit: product.unit,
-        category: product.category || "",
+        category: productCategories.resolve(product),
         description: product.description || "",
         image: product.image || null
     };
@@ -275,6 +278,7 @@ async function requireAuth(req, res, next) {
   const user = await User.findById(session.user_id);
 
   if (!user) {
+    await Session.deleteOne({ token });
     return res.status(401).json({ message: "User not found" });
   }
 
@@ -593,6 +597,34 @@ app.post("/auth/logout", async (req, res) => {
   res.json({ message: "Logged out" });
 });
 
+app.delete("/auth/account", requireAuth, requireCustomer, asyncHandler(async (req, res) => {
+  const password = req.body?.password;
+  if (typeof password !== "string" || !password) {
+    return res.status(400).json({ message: "Enter your current password" });
+  }
+
+  const customerId = req.auth.user._id;
+  const account = await User.findOneAndUpdate(
+    { _id: customerId, role: "customer", password },
+    { $set: { account_deletion_pending: true } },
+    { projection: { _id: 1 } }
+  );
+
+  if (!account) {
+    return res.status(403).json({ message: "Current password is incorrect" });
+  }
+
+  await Address.deleteMany({ customer_id: customerId });
+  await User.deleteOne({ _id: customerId, role: "customer", account_deletion_pending: true });
+
+  // Removing the user invalidates every token even if session cleanup fails.
+  await Session.deleteMany({ user_id: customerId }).catch((error) => {
+    console.error("Could not clean up deleted account sessions", error);
+  });
+
+  res.sendStatus(204);
+}));
+
 app.get("/auth/me", requireAuth, asyncHandler(async (req, res) => {
   const includeReports = String(req.query.includeReports || "").trim().toLowerCase();
   const shouldIncludeReports = ["1", "true", "yes"].includes(includeReports);
@@ -857,8 +889,7 @@ app.post("/owner/products", requireAuth, requireOwner, upload.single("image"), a
   }
 
   const normalizedCategory = String(category || "").trim();
-  const allowedCategories = ["Fruits", "Vegetables", "Dairy", "Snacks", "Beverages"];
-  if (normalizedCategory && !allowedCategories.includes(normalizedCategory)) {
+  if (normalizedCategory && !productCategories.names.includes(normalizedCategory)) {
     return res.status(400).json({ message: "Invalid category" });
   }
 
@@ -876,7 +907,7 @@ app.post("/owner/products", requireAuth, requireOwner, upload.single("image"), a
     price: Number(price),
     quantity: Number(quantity),
     unit,
-    category: normalizedCategory,
+    category: productCategories.resolve({ name, description, category: normalizedCategory }),
     description: description || "",
     image
   });
@@ -1015,6 +1046,10 @@ app.get("/user/addresses", requireAuth, requireCustomer, asyncHandler(async (req
 }));
 
 app.post("/user/addresses", requireAuth, requireCustomer, asyncHandler(async (req, res) => {
+  if (req.auth.user.account_deletion_pending) {
+    return res.status(409).json({ message: "Account deletion is in progress" });
+  }
+
   const payload = {
     type: String(req.body?.type || "").trim(),
     customer_name: String(req.body?.customer_name || "").trim().toUpperCase(),
@@ -1034,6 +1069,16 @@ app.post("/user/addresses", requireAuth, requireCustomer, asyncHandler(async (re
     customer_id: req.auth.user._id,
     ...payload
   });
+
+  // Discard an address that was saved while the account was being deleted.
+  const customer = await User.exists({
+    _id: req.auth.user._id,
+    account_deletion_pending: { $ne: true }
+  });
+  if (!customer) {
+    await Address.deleteOne({ _id: address._id });
+    return res.status(409).json({ message: "Account deletion is in progress" });
+  }
 
   res.json({
     message: "Address saved",
@@ -1681,26 +1726,56 @@ const MONGO_URI = String(
   ""
 ).trim();
 
-async function startServer() {
-  try {
-    if (!MONGO_URI) {
-      throw new Error("Mongo connection string is missing. Set MONGO_URI (or MONGODB_URI / DATABASE_URL).");
+const transientDnsErrors = new Set([
+  "EAI_AGAIN", "ECONNREFUSED", "ECONNRESET", "EREFUSED", "ESERVFAIL", "ETIMEOUT", "ETIMEDOUT"
+]);
+
+function errorMessage(error) {
+  const message = MONGO_URI ? error.message.replaceAll(MONGO_URI, "[MongoDB URI]") : error.message;
+  return message.replace(/mongodb(?:\+srv)?:\/\/[^\s]+/gi, "[MongoDB URI]");
+}
+
+async function connectToMongo() {
+  if (!MONGO_URI) {
+    throw new Error("MongoDB URI is missing. Set MONGO_URI (or MONGODB_URI / DATABASE_URL).");
+  }
+
+  let retryDelay = 2000;
+  for (;;) {
+    try {
+      await mongoose.connect(MONGO_URI, { serverSelectionTimeoutMS: 15000 });
+      return;
+    } catch (error) {
+      if (!(error instanceof mongoose.Error.MongooseServerSelectionError) && !transientDnsErrors.has(error.code)) {
+        throw error;
+      }
+
+      console.warn(`MongoDB unavailable. Retrying in ${retryDelay / 1000}s. ${errorMessage(error)}`);
+      await delay(retryDelay);
+      retryDelay = Math.min(retryDelay * 2, 30000);
     }
-
-    await mongoose.connect(MONGO_URI, {
-      serverSelectionTimeoutMS: 15000
-    });
-
-    console.log("MongoDB Connected");
-    await ensureAdminAccount();
-
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-    });
-  } catch (err) {
-    console.error("MongoDB connection failed:", err.message);
-    process.exit(1);
   }
 }
 
-startServer();
+async function startServer() {
+  await connectToMongo();
+  console.log("MongoDB Connected");
+
+  mongoose.connection.on("error", error => console.error(`MongoDB error: ${errorMessage(error)}`));
+  mongoose.connection.on("disconnected", () => console.warn("MongoDB disconnected. Waiting for reconnection."));
+  mongoose.connection.on("reconnected", () => console.log("MongoDB reconnected"));
+
+  await ensureAdminAccount();
+  app.listen(PORT, error => {
+    if (error) {
+      console.error(`HTTP server could not start: ${errorMessage(error)}`);
+      process.exit(1);
+    }
+    console.log(`Server running on port ${PORT}`);
+  });
+}
+
+startServer().catch(error => {
+  console.error(`Server startup failed: ${errorMessage(error)}`);
+  process.exit(1);
+});

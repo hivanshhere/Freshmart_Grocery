@@ -5,6 +5,11 @@ function resolveApiBase() {
 
 const API_BASE = resolveApiBase();
 
+if (sessionStorage.getItem("freshMartAccountDeleted") === "true") {
+    sessionStorage.removeItem("freshMartAccountDeleted");
+    document.getElementById("msg").textContent = "Your account has been deleted.";
+}
+
 function login() {
     const email = document.getElementById("email").value.trim().toLowerCase();
     const password = document.getElementById("password").value.trim();

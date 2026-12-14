@@ -25,15 +25,6 @@ const storeInfoDeliveryEl = document.getElementById("storeInfoDelivery");
 const storeInfoPickupEl = document.getElementById("storeInfoPickup");
 const storeInfoFeeEl = document.getElementById("storeInfoFee");
 
-const CATEGORY_NAMES = ["Fruits", "Vegetables", "Dairy", "Snacks", "Beverages"];
-const CATEGORY_KEYWORDS = {
-    Fruits: ["apple", "banana", "orange", "mango", "grape", "watermelon", "melon", "pineapple", "berry", "strawberry", "fruit", "kiwi", "papaya"],
-    Vegetables: ["vegetable", "tomato", "potato", "onion", "carrot", "cabbage", "spinach", "broccoli", "cauliflower", "peas", "beans", "capsicum", "lettuce"],
-    Dairy: ["milk", "curd", "paneer", "cheese", "butter", "cream", "yogurt", "ghee", "dairy"],
-    Snacks: ["chips", "biscuit", "cookie", "namkeen", "snack", "chocolate", "cracker", "popcorn", "wafer"],
-    Beverages: ["juice", "drink", "tea", "coffee", "soda", "water", "beverage", "cola", "shake"]
-};
-
 let allProducts = [];
 let activeCategory = "All";
 
@@ -65,26 +56,6 @@ function escapeHtml(value) {
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
-}
-
-function inferCategory(product) {
-    const explicit = String(product?.category || "").trim();
-    if (CATEGORY_NAMES.includes(explicit)) return explicit;
-
-    const searchable = `${product?.name || ""} ${product?.description || ""}`.toLowerCase();
-    for (const category of CATEGORY_NAMES) {
-        if (CATEGORY_KEYWORDS[category].some((keyword) => searchable.includes(keyword))) {
-            return category;
-        }
-    }
-    return "Snacks";
-}
-
-function normalizeProduct(product) {
-    return {
-        ...product,
-        category: inferCategory(product)
-    };
 }
 
 function getQtyInCart(itemKey) {
@@ -149,7 +120,7 @@ function createProductCard(product) {
     const quantity = product.quantity || 1;
     const unit = String(product.unit || "").trim();
     const description = String(product.description || "").trim();
-    const category = inferCategory(product);
+    const category = product.category;
     const priceText = buildPriceText(product.price, quantity, unit);
     const itemKey = buildItemKey(name, priceText);
     const imageUrl = buildImageUrl(product.image);
@@ -259,7 +230,7 @@ function getFilteredProducts() {
     const query = String(productSearchEl?.value || "").trim().toLowerCase();
 
     return allProducts.filter((product) => {
-        const category = inferCategory(product);
+        const category = product.category;
         const matchesCategory = activeCategory === "All" || category === activeCategory;
         const searchable = `${product.name || ""} ${category}`.toLowerCase();
         const matchesQuery = !query || searchable.includes(query);
@@ -287,7 +258,7 @@ function renderFilteredProducts() {
 }
 
 function renderProducts(data) {
-    allProducts = Array.isArray(data) ? data.map(normalizeProduct) : [];
+    allProducts = Array.isArray(data) ? data : [];
     renderHomeSections();
     renderFilteredProducts();
 }
@@ -312,6 +283,14 @@ function bindSearchControls() {
     }
 
     if (categoryFilterEl) {
+        for (const category of ProductCategories.names) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "category-filter__btn";
+            button.dataset.category = category;
+            button.textContent = category;
+            categoryFilterEl.append(button);
+        }
         categoryFilterEl.addEventListener("click", (event) => {
             const button = event.target.closest("[data-category]");
             if (!button) return;

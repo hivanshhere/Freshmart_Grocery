@@ -109,6 +109,19 @@ filter:brightness(1.03);
 box-shadow:0 16px 26px rgba(19,54,31,0.18);
 }
 
+.login-form .account-delete-button{
+background:#b42318;
+box-shadow:none;
+}
+
+.login-form .account-delete-button:disabled{
+opacity:0.65;
+cursor:wait;
+transform:none;
+filter:none;
+box-shadow:none;
+}
+
 .login-form a{
 color:#1f7a45;
 font-weight:700;

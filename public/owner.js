@@ -21,6 +21,7 @@ const pickupAvailableEl = document.getElementById("pickupAvailable");
 const slotTimeInputEl = document.getElementById("slotTimeInput");
 const slotListEl = document.getElementById("slotList");
 const productFormEl = document.getElementById("productForm");
+const productCategoryEl = document.getElementById("pcategory");
 const addProductFieldErrors = {
     name: document.getElementById("pnameError"),
     description: document.getElementById("pdescriptionError"),
@@ -621,10 +622,9 @@ async function addProduct(event) {
     const price = Number(document.getElementById("pprice").value);
     const quantity = Number(document.getElementById("pquantity").value);
     const unit = document.getElementById("punit").value;
-    const category = document.getElementById("pcategory").value;
+    const category = productCategoryEl.value;
     const imageFile = document.getElementById("pimage").files[0];
     const allowedUnits = ["kg", "g", "litre", "ml", "piece", "pack"];
-    const allowedCategories = ["Fruits", "Vegetables", "Dairy", "Snacks", "Beverages"];
 
     if (!name) return setAddProductError("name", "Enter product name");
     if (name.length < 2) return setAddProductError("name", "Min 2 letters");
@@ -633,7 +633,7 @@ async function addProduct(event) {
     if (!Number.isFinite(price) || price <= 0) return setAddProductError("price", "Invalid price");
     if (!Number.isFinite(quantity) || quantity <= 0) return setAddProductError("quantity", "Invalid quantity");
     if (!allowedUnits.includes(unit)) return setAddProductError("unit", "Invalid unit");
-    if (!allowedCategories.includes(category)) return setAddProductError("category", "Invalid category");
+    if (!ProductCategories.names.includes(category)) return setAddProductError("category", "Select a category");
     clearAddProductErrors();
 
     const formData = new FormData();
@@ -656,7 +656,6 @@ async function addProduct(event) {
 
         productFormEl.reset();
         document.getElementById("punit").value = "kg";
-        document.getElementById("pcategory").value = "Fruits";
         setMsg(data?.message || "Product added", "success");
         await loadStoreAndProducts();
     } catch (e) {
@@ -721,6 +720,9 @@ async function logout() {
 }
 
 if (productFormEl) {
+    for (const category of ProductCategories.names) {
+        productCategoryEl.add(new Option(category, category));
+    }
     productFormEl.addEventListener("submit", addProduct);
 }
 

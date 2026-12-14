@@ -153,6 +153,7 @@
 
     async function initNavigation() {
         setDisplay('[data-nav="addresses"]', false);
+        setDisplay('[data-nav="account"]', false);
         setDisplay('[data-nav="customer-orders"]', false);
         setDisplay('[data-nav="owner-dashboard"]', false);
         setDisplay('[data-nav="admin-dashboard"]', false);
@@ -168,6 +169,7 @@
         const isLoggedIn = !!session?.user;
 
         setDisplay('[data-nav="addresses"]', role === "customer");
+        setDisplay('[data-nav="account"]', role === "customer");
         setDisplay('[data-nav="customer-orders"]', role === "customer");
         setDisplay('[data-nav="owner-dashboard"]', role === "owner");
         setDisplay('[data-nav="admin-dashboard"]', role === "admin");
